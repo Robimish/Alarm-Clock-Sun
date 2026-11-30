@@ -344,8 +344,11 @@ open class NacAlarm()
 	 * On, the screen shows as normal for the duration above and the sunrise returns
 	 * by itself. Off, each tap turns it over and it stays as it is.
 	 */
+	// The column default stays "1": changing it would change the Room schema and need
+	// a migration. It only fills alarms that existed before the column. New alarms take
+	// default_dawn_reveal_return, off since 2.15
 	@ColumnInfo(name = "should_dawn_reveal_return", defaultValue = "1")
-	var shouldDawnRevealReturn: Boolean = true
+	var shouldDawnRevealReturn: Boolean = false
 
 	/**
 	 * Where this alarm sits in the list when it is not rearranged on its own.

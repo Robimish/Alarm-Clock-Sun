@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.nfcalarmclock.R
@@ -272,8 +273,12 @@ class NacOnboardingPermissionsPageFragment
 		// Recursively call this method so the check can be done every 500 ms
 		systemAlertCheckHandler.postDelayed({
 
-			// The full screen notification permission was just granted
+			// The full screen notification permission was just granted. Only while its
+			// section is shown: on a phone that grants it from the start (Find X5 Pro,
+			// 2.15), the section is hidden and its check mark came up alone, over the
+			// notification text, where the hidden views had collapsed
 			if (NacFullScreenIntentPermission.isCorrectAndroidVersion
+				&& fullScreenAllowButton.isVisible
 				&& fullScreenCheckMark.isGone
 				&& NacFullScreenIntentPermission.hasPermission(context)
 				&& !sharedPreferences.wasFullScreenIntentPermissionRequested)
@@ -297,7 +302,9 @@ class NacOnboardingPermissionsPageFragment
 			// The app has the permission granted
 			// The shared preference flag has not been set yet, so the app has not registered
 			// that the permission has been granted yet
+			// Same as above: only while its section is shown
 			if (NacSystemAlertWindowPermission.isCorrectAndroidVersion
+				&& systemAlertAllowButton.isVisible
 				&& systemAlertCheckMark.isGone
 				&& NacSystemAlertWindowPermission.hasPermission(context)
 				&& !sharedPreferences.wasSystemAlertWindowPermissionRequested)

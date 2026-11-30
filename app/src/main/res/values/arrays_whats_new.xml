@@ -5,6 +5,9 @@
 	<!-- &lt;/b> -->
 
 	<string-array name="whats_new_items" tools:ignore="InconsistentArrays">
+		<item>2.15</item>
+		<item>&lt;b>Go back on its own&lt;/b> (dawn options) is now off for new alarms: a tap turns the screen over and it stays that way until the next tap. Existing alarms keep their setting.</item>
+		<item>The permissions page of the first start no longer shows a stray check mark over the notification text, on phones that grant the full screen notification from the start.</item>
 		<item>2.14</item>
 		<item>Internal tidying: 16 texts no longer shown anywhere and an unused setting value removed. Nothing changes in use.</item>
 		<item>2.13</item>

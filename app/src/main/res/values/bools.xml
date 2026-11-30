@@ -40,8 +40,9 @@
 
 	<!-- Whether the minutes are said as a clock face, where "4:05" needs its leading
 	     zero, or as a plain number, where "05" would be read out as "zero five" -->
-	<!-- Whether the light comes back on its own after a tap during the dawn -->
-	<bool name="default_dawn_reveal_return">true</bool>
+	<!-- Whether the light comes back on its own after a tap during the dawn. Off for
+	     new alarms since 2.15: each tap turns the screen over and it stays that way -->
+	<bool name="default_dawn_reveal_return">false</bool>
 
 	<!-- Whether the screen going off dismisses the alarm while it rings -->
 	<bool name="default_power_dismiss">false</bool>
