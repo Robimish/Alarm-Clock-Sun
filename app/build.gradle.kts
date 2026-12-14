@@ -36,8 +36,8 @@ android {
 		// version doit rester superieur a 638, sinon Android refuse la mise a jour
 		// par-dessus les builds deja installes. A incrementer a CHAQUE lot de
 		// modifications
-		versionCode = 754
-		versionName = "2.15"
+		versionCode = 755
+		versionName = "2.16"
 	}
 
 	// Configuration for signing the app on release builds. The keystore.properties file must exist

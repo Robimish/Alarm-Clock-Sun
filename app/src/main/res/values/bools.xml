@@ -44,6 +44,13 @@
 	     new alarms since 2.15: each tap turns the screen over and it stays that way -->
 	<bool name="default_dawn_reveal_return">false</bool>
 
+	<!-- Whether every sound is brought to about the same level (2.16) -->
+	<bool name="default_normalize_volume">true</bool>
+
+	<!-- Whether an unanswered alarm rings once more, with a plain alarm sound at 30 %,
+	     before it is counted as missed (2.16) -->
+	<bool name="default_backup_ring">true</bool>
+
 	<!-- Whether the screen going off dismisses the alarm while it rings -->
 	<bool name="default_power_dismiss">false</bool>
 	<bool name="default_record_statistics">false</bool>

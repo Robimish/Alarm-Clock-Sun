@@ -710,6 +710,14 @@
 	<string name="title_dawn_show_date">Fecha</string>
 	<string name="title_dawn_reveal">Tocar para ver la pantalla</string>
 	<string name="title_dawn_reveal_return">Volver solo</string>
+	<string name="title_backup_ring">Alarma de reserva</string>
+	<string name="description_backup_ring_true">Si nadie responde a una alarma, aplazamientos incluidos, vuelve a sonar un minuto con el sonido de alarma del teléfono al 30 % y vibración, antes de contar como perdida.</string>
+	<string name="description_backup_ring_false">Una alarma sin respuesta se detiene y cuenta como perdida.</string>
+	<string name="title_card_swipe_threshold">Distancia para borrar una tarjeta</string>
+	<string name="description_card_swipe_threshold">%1$d %% de la tarjeta, para borrar o copiar una alarma o un temporizador deslizándola. Un gesto rápido no basta.</string>
+	<string name="title_normalize_volume">Igualar el volumen de los sonidos</string>
+	<string name="description_normalize_volume_true">Los sonidos bajos se suben y los fuertes se bajan, para que todos suenen más o menos al mismo nivel. Cada sonido se mide la primera vez que suena.</string>
+	<string name="description_normalize_volume_false">Los sonidos suenan tal cual, unos más fuertes que otros.</string>
 	<string name="description_dawn_reveal_return">La pantalla vuelve al amanecer por sí sola, tras el tiempo de abajo. Apagado, cada toque le da la vuelta y se queda así hasta el siguiente.</string>
 	<string name="description_dawn_reveal">Durante el amanecer, un toque muestra la pantalla de alarma normal un momento, para que quede claro que la alarma aún no ha sonado. Un segundo toque vuelve atrás.</string>
 	<string name="message_dawn_reveal_value">%1$d s</string>

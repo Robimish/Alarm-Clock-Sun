@@ -539,6 +539,12 @@
 	<string name="title_dawn_show_date">Date</string>
 	<string name="title_dawn_reveal">Appui pour voir l\'écran</string>
 	<string name="title_dawn_reveal_return">Revenir tout seul</string>
+	<string name="title_backup_ring">Sonnerie de secours</string>
+	<string name="description_backup_ring_true">Quand personne ne répond à une alarme, reports compris, elle sonne encore une minute avec la sonnerie d\'alarme du téléphone à 30 % et le vibreur, avant d\'être comptée comme manquée.</string>
+	<string name="description_backup_ring_false">Une alarme sans réponse s\'arrête et compte comme manquée.</string>
+	<string name="title_normalize_volume">Égaliser le volume des sons</string>
+	<string name="description_normalize_volume_true">Les sons trop bas sont remontés et les trop forts baissés, pour que tous jouent à peu près au même niveau. Chaque son est mesuré la première fois qu\'il est joué.</string>
+	<string name="description_normalize_volume_false">Les sons jouent tels quels, certains plus forts que d\'autres.</string>
 	<string name="description_dawn_reveal_return">L\'écran revient à l\'aube de lui-même, après la durée réglée ci-dessous. Éteint, chaque appui retourne l\'écran et il reste ainsi jusqu\'au suivant.</string>
 	<string name="description_dawn_reveal">Pendant l\'aube, un appui affiche l\'écran d\'alarme normal un instant, pour qu\'il soit clair que l\'alarme n\'a pas encore sonné. Un second appui revient à l\'aube.</string>
 	<string name="message_dawn_reveal_value">%1$d s</string>
@@ -741,6 +747,8 @@
 	<string name="name_ready_made_timer">Œufs</string>
 	<string name="title_snooze_button">Bouton qui reporte</string>
 	<string name="title_dismiss_button">Bouton qui arrête</string>
+	<string name="title_card_swipe_threshold">Distance pour supprimer une carte</string>
+	<string name="description_card_swipe_threshold">%1$d %% de la carte, pour supprimer ou copier une alarme ou un minuteur en la glissant. Un geste rapide ne suffit pas.</string>
 	<string name="title_swipe_threshold">Distance à glisser</string>
 	<string name="description_swipe_threshold">%1$d %% de la course, pour reporter ou arrêter avec le curseur.</string>
 	<string name="description_alarm_buttons">Pour toutes les alarmes, pendant la sonnerie. %1$s</string>

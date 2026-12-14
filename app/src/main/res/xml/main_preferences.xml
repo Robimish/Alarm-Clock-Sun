@@ -38,8 +38,9 @@
 		app:isPreferenceVisible="false"
 		/>
 
-	<!-- Statistics -->
-	<Preference
+	<!-- Statistics. Like Speak the time: the text opens the page, the switch turns
+		the recording on or off without going in (2.16) -->
+	<com.nfcalarmclock.settings.preference.NacStatisticsSwitchPreference
 		android:icon="@drawable/analytics"
 		android:key="@string/key_settings_statistics"
 		android:title="@string/title_setting_statistics"

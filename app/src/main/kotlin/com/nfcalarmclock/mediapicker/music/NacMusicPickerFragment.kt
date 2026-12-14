@@ -39,6 +39,7 @@ import com.nfcalarmclock.system.media.isMediaDirectory
 import com.nfcalarmclock.system.media.isMediaFile
 import com.nfcalarmclock.system.permission.readmediaaudio.NacReadMediaAudioPermission
 import com.nfcalarmclock.view.quickToast
+import com.nfcalarmclock.view.scrollToCenter
 import com.nfcalarmclock.view.setupThemeColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -139,6 +140,13 @@ abstract class NacMusicPickerFragment<T: NacAlarm>
 						// Scroll to the view's location
 						scrollView?.scrollTo(0, y)
 					}
+				}
+				// The music already chosen is in this folder: show it, instead of the top
+				// of a long list (2.16). Its view must still be in the list: one left
+				// from another folder has been taken out of it
+				else if (browser.selectedView?.parent != null)
+				{
+					scrollView?.scrollToCenter(browser.selectedView!!)
 				}
 				else
 				{

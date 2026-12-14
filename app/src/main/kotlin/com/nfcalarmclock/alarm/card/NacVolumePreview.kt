@@ -119,7 +119,7 @@ class NacVolumePreview(context: Context)
 		try
 		{
 			audioManager.setStreamVolume(stream, alarm.toStreamVolume(audioManager, stream))
-			player.exoPlayer.volume = alarm.toPlayerGain(audioManager, stream)
+			player.volume = alarm.toPlayerGain(audioManager, stream)
 		}
 		catch (e: Exception)
 		{

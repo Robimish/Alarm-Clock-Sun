@@ -1315,6 +1315,16 @@ class NacMainActivity
 				View.GONE
 			}
 
+			// Warm light under the alarms, pale blue under the timers (2.16)
+			bottomHalo.setBackgroundResource(if (destination.id == R.id.nacShowTimersFragment)
+			{
+				R.drawable.bottom_halo_timers
+			}
+			else
+			{
+				R.drawable.bottom_halo
+			})
+
 			// Bottom navigation visibility
 			bottomNavigation.visibility = if ((destination.id == R.id.nacOnboardingFragment)
 				|| (destination.id == R.id.nacAlarmMainMediaPickerFragment)

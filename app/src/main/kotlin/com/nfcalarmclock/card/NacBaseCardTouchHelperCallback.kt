@@ -1,6 +1,7 @@
 package com.nfcalarmclock.card
 
 import android.graphics.Canvas
+import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.ItemTouchHelper.ACTION_STATE_SWIPE
@@ -8,6 +9,7 @@ import androidx.recyclerview.widget.ItemTouchHelper.LEFT
 import androidx.recyclerview.widget.ItemTouchHelper.RIGHT
 import androidx.recyclerview.widget.RecyclerView
 import com.nfcalarmclock.alarm.db.NacAlarm
+import com.nfcalarmclock.shared.NacSharedPreferences
 
 /**
  * Handle callback events when swiping card.
@@ -56,6 +58,43 @@ open class NacBaseCardTouchHelperCallback<T: NacAlarm>(
 		// Hide the copy and delete views
 		copy.visibility = View.GONE
 		delete.visibility = View.GONE
+	}
+
+	/**
+	 * Card that has been taken past the swipe distance, so that the phone vibrates
+	 * once when the distance is crossed, and again only after coming back under it
+	 * (2.16).
+	 */
+	private var holderPastThreshold: RecyclerView.ViewHolder? = null
+
+	/**
+	 * Vibrate once when the card crosses the distance at which letting go deletes or
+	 * copies it, so that it can be felt without looking (2.16).
+	 */
+	private fun checkThresholdCrossed(rv: RecyclerView, vh: RecyclerView.ViewHolder,
+		dx: Float, active: Boolean)
+	{
+		// Only while the finger is on the card, not while it slides back or away
+		if (!active)
+		{
+			if (holderPastThreshold === vh)
+			{
+				holderPastThreshold = null
+			}
+			return
+		}
+
+		val isPast = Math.abs(dx) >= getSwipeThreshold(vh) * rv.width
+
+		if (isPast && (holderPastThreshold !== vh))
+		{
+			holderPastThreshold = vh
+			vh.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+		}
+		else if (!isPast && (holderPastThreshold === vh))
+		{
+			holderPastThreshold = null
+		}
 	}
 
 	/**
@@ -125,19 +164,22 @@ open class NacBaseCardTouchHelperCallback<T: NacAlarm>(
 	/**
 	 * Define the minimum velocity which will be considered as a swipe
 	 * action by the user.
+	 *
+	 * Out of reach: a quick flick no longer deletes or copies a card, however short.
+	 * The card has to be taken as far as the distance set in General (2.16)
 	 */
 	override fun getSwipeEscapeVelocity(defaultValue: Float): Float
 	{
-		return 6 * defaultValue
+		return Float.MAX_VALUE
 	}
 
 	/**
 	 * The fraction that the user should move the view to be considered
-	 * as swiped.
+	 * as swiped: the distance set in General, 70 % at first (2.16, was 50 %).
 	 */
 	override fun getSwipeThreshold(vh: RecyclerView.ViewHolder): Float
 	{
-		return 0.5f
+		return NacSharedPreferences(vh.itemView.context).cardSwipeThreshold / 100f
 	}
 
 	/**
@@ -208,6 +250,9 @@ open class NacBaseCardTouchHelperCallback<T: NacAlarm>(
 				copy.visibility = View.GONE
 				delete.visibility = View.GONE
 			}
+
+			// Vibrate when the distance is crossed
+			checkThresholdCrossed(rv, vh, dx, active)
 		}
 
 		// Draw

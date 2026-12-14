@@ -2,6 +2,14 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
 	<string-array name="whats_new_items" tools:ignore="InconsistentArrays">
+		<item>2.16</item>
+		<item>Nouveau dans Paramètres généraux : &lt;b>Égaliser le volume des sons&lt;/b>, activé au départ. Les sons trop bas sont remontés et les trop forts baissés, pour que tous jouent à peu près au même niveau. Chaque son est mesuré la première fois qu\'il est joué, aperçu dans le choix du son compris.</item>
+		<item>Le choix du son s\'ouvre directement sur le &lt;b>son déjà choisi&lt;/b>, au lieu du haut de la liste.</item>
+		<item>Nouveau dans Paramètres généraux : &lt;b>Sonnerie de secours&lt;/b>, activée au départ. Une alarme à laquelle personne ne répond, reports compris, sonne encore une minute avec la sonnerie d\'alarme du téléphone à 30 % et le vibreur, avant d\'être comptée comme manquée.</item>
+		<item>Paramètres : la ligne &lt;b>Statistiques&lt;/b> a maintenant un interrupteur, comme Dire l\'heure, pour voir et changer d\'un coup d\'œil si elles sont enregistrées.</item>
+		<item>La lumière au bas de la liste des &lt;b>minuteurs&lt;/b> est maintenant bleu pâle, pour la distinguer des alarmes.</item>
+		<item>Nouveau dans Paramètres généraux : &lt;b>Distance pour supprimer une carte&lt;/b>, de 50 à 95 % de la carte (70 % au départ), pour supprimer ou copier une alarme ou un minuteur. Un geste rapide ne supprime plus une carte par erreur, et le téléphone vibre brièvement quand la carte franchit cette distance.</item>
+		<item>Une alarme qui joue un &lt;b>dossier&lt;/b> de musiques, et l\'écoute avec le curseur de volume de sa carte, ne figent plus l\'app avec un gros dossier.</item>
 		<item>2.15</item>
 		<item>&lt;b>Revenir tout seul&lt;/b> (options de l\'aube) est maintenant désactivé pour les nouvelles alarmes : un appui retourne l\'écran, qui reste ainsi jusqu\'à l\'appui suivant. Les alarmes existantes gardent leur réglage.</item>
 		<item>La page des autorisations du premier démarrage n\'affiche plus une coche verte égarée sur le texte des notifications, sur les téléphones qui accordent la notification plein écran d\'office.</item>

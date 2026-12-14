@@ -5,6 +5,14 @@
 	<!-- &lt;/b> -->
 
 	<string-array name="whats_new_items" tools:ignore="InconsistentArrays">
+		<item>2.16</item>
+		<item>New in General settings: &lt;b>Even out the sound levels&lt;/b>, on at first. Quiet sounds are raised and loud ones lowered, so that every sound plays at about the same level. Each sound is measured the first time it plays, a preview in the sound picker included.</item>
+		<item>The sound picker opens on the &lt;b>sound already chosen&lt;/b>, instead of the top of the list.</item>
+		<item>New in General settings: &lt;b>Backup ring&lt;/b>, on at first. An alarm nobody answers, its snoozes included, rings once more for one minute, with the phone\'s default alarm sound at 30 % and vibration, before it counts as missed.</item>
+		<item>Settings: &lt;b>Statistics&lt;/b> has a switch on its row, like Speak the time, to see and change at a glance whether they are recorded.</item>
+		<item>The light at the bottom of the &lt;b>timers&lt;/b> list is now pale blue, to tell it from the alarms.</item>
+		<item>New in General settings: &lt;b>How far to swipe a card&lt;/b>, from 50 to 95 % of the card (70 % at first), to delete or copy an alarm or a timer. A quick flick no longer deletes a card by mistake, and the phone gives a short vibration when the card crosses that distance.</item>
+		<item>An alarm that plays a &lt;b>folder&lt;/b> of music, and the volume preview of its card, no longer freeze the app with a large folder.</item>
 		<item>2.15</item>
 		<item>&lt;b>Go back on its own&lt;/b> (dawn options) is now off for new alarms: a tap turns the screen over and it stays that way until the next tap. Existing alarms keep their setting.</item>
 		<item>The permissions page of the first start no longer shows a stray check mark over the notification text, on phones that grant the full screen notification from the start.</item>

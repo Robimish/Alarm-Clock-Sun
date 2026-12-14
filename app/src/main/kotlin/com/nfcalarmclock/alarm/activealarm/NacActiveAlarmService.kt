@@ -13,6 +13,8 @@ import android.os.UserManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
+import android.media.RingtoneManager
+import com.nfcalarmclock.system.media.NacMedia
 import androidx.media3.common.util.UnstableApi
 import com.nfcalarmclock.BuildConfig
 import com.nfcalarmclock.R
@@ -125,6 +127,12 @@ class NacActiveAlarmService
 	 * Automatically snooze the alarm, if desired by the user.
 	 */
 	private val autoSnoozeHandler: Handler by lazy { Handler(mainLooper) }
+
+	/**
+	 * Whether the alarm went unanswered and the backup ring is on, a plain alarm
+	 * sound at a set volume, before the alarm is counted as missed (2.16).
+	 */
+	private var isBackupRinging: Boolean = false
 
 	/**
 	 * Time that the service was started, in milliseconds.
@@ -1056,11 +1064,13 @@ class NacActiveAlarmService
 
 	/**
 	 * Start the wakeup process.
+	 *
+	 * @param ringAlarm What to ring: the alarm, or the backup ring made from it.
 	 */
-	private fun startWakeupProcess()
+	private fun startWakeupProcess(ringAlarm: NacAlarm = alarm!!, shouldForceVibrate: Boolean = false)
 	{
 		// Create the wakeup process
-		wakeupProcess = NacWakeupProcess(this, alarm!!)
+		wakeupProcess = NacWakeupProcess(this, ringAlarm, shouldForceVibrate)
 
 		// Add a volume key press listener so that the volume keys can dismiss/snooze the alarm
 		if (NacAlarmButton.usesVolume(sharedPreferences.dismissButton)
@@ -1129,7 +1139,26 @@ class NacActiveAlarmService
 		val delay = alarm!!.autoDismissTime*1000L - alarm!!.timeActive - 750
 
 		// Automatically dismiss the alarm
-		autoDismissHandler.postDelayed({
+		autoDismissHandler.postDelayed({ onAutoDismiss() }, delay)
+	}
+
+	/**
+	 * Nobody answered the alarm in time.
+	 *
+	 * With the backup ring on, the alarm first rings once more, with a plain alarm
+	 * sound at a set volume, as long as a normal ring lasts. Only after that is it
+	 * counted as missed (2.16).
+	 */
+	@UnstableApi
+	private fun onAutoDismiss()
+	{
+		if (!isBackupRinging && sharedPreferences.shouldUseBackupRing)
+		{
+			startBackupRing()
+			return
+		}
+
+		run {
 
 			// Show the missed alarm notification
 			if (sharedPreferences.missedAlarmNotification)
@@ -1153,7 +1182,99 @@ class NacActiveAlarmService
 			// Auto dismiss the alarm. This will stop the service
 			dismiss(wasMissed = true)
 
-		}, delay)
+		}
+	}
+
+	/**
+	 * Ring the backup: the alarm went unanswered, its snoozes included (2.16).
+	 *
+	 * The alarm screen stays as it is. Only what rings changes: the default alarm
+	 * sound of the phone, at BACKUP_RING_VOLUME %, without voice, gradual volume or
+	 * the music of the alarm, which may be what was too quiet to wake anyone. The
+	 * phone always vibrates, even if the alarm does not, and it lasts one minute.
+	 * Dismissing it is an ordinary dismiss; letting it run out is a missed alarm.
+	 */
+	@UnstableApi
+	private fun startBackupRing()
+	{
+		val currentAlarm = alarm ?: return
+
+		NacLog.i("Alarm unanswered: starting the backup ring")
+		isBackupRinging = true
+
+		// Stop what rings now, and give the stream its volume back
+		wakeupProcessDelayHandler.removeCallbacksAndMessages(null)
+		autoSnoozeHandler.removeCallbacksAndMessages(null)
+		wakeupProcess?.cleanup()
+
+		// What the backup rings. The alarm itself is not changed, nor saved
+		val backup = currentAlarm.copy()
+
+		backup.id = currentAlarm.id
+
+		val ringtone = findBackupRingtone()
+
+		if (ringtone.isNotEmpty())
+		{
+			backup.mediaPath = ringtone
+			backup.mediaType = NacMedia.TYPE_RINGTONE
+			backup.mediaArtist = ""
+			backup.mediaTitle = ""
+			backup.shouldShuffleMedia = false
+			backup.shouldRecursivelyPlayMedia = false
+		}
+
+		backup.volume = BACKUP_RING_VOLUME
+		backup.shouldGraduallyIncreaseVolume = false
+		backup.shouldRestrictVolume = false
+		backup.shouldSayCurrentTime = false
+		backup.shouldSayName = false
+		backup.shouldUseTtsForReminder = false
+
+		// Always vibrate, with the pattern of the alarm if it has one that can be felt
+		backup.shouldVibrate = true
+
+		if (backup.vibrateDuration <= 0)
+		{
+			backup.shouldVibratePattern = false
+			backup.vibrateDuration = BACKUP_RING_VIBRATE_MILLIS
+			backup.vibrateWaitTime = BACKUP_RING_VIBRATE_MILLIS
+		}
+
+		// Keep the phone awake for this ring too
+		if (wakeLock?.isHeld == true)
+		{
+			wakeLock?.release()
+		}
+
+		val seconds = BACKUP_RING_SECONDS
+
+		wakeLock = acquireWakeLock(seconds, WAKELOCK_TAG)
+
+		// Ring, and count the alarm as missed if this goes unanswered too
+		startWakeupProcess(backup, shouldForceVibrate = true)
+		autoDismissHandler.postDelayed({ onAutoDismiss() }, seconds*1000L)
+	}
+
+	/**
+	 * The sound of the backup ring: the default alarm sound of the phone, else the
+	 * first alarm sound it has, else nothing, and the alarm keeps its own.
+	 */
+	private fun findBackupRingtone(): String
+	{
+		return try
+		{
+			RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
+				?.toString()
+				?.takeIf { it.isNotEmpty() }
+				?: NacMedia.getRingtones(this).values.firstOrNull { it.isNotEmpty() }
+				?: ""
+		}
+		catch (e: Exception)
+		{
+			NacLog.e("No alarm sound found for the backup ring", throwable = e)
+			""
+		}
 	}
 
 	/**
@@ -1241,6 +1362,21 @@ class NacActiveAlarmService
 		 * is started with the same alarm.
 		 */
 		private const val ACTION_EQUAL_ALARMS = "com.nfcalarmclock.ACTION_EQUAL_ALARMS"
+
+		/**
+		 * Volume of the backup ring. [Units: %]
+		 */
+		private const val BACKUP_RING_VOLUME = 30
+
+		/**
+		 * How long the backup ring lasts. [Units: sec]
+		 */
+		private const val BACKUP_RING_SECONDS = 60
+
+		/**
+		 * Vibration of the backup ring when the alarm has none set. [Units: ms]
+		 */
+		private const val BACKUP_RING_VIBRATE_MILLIS = 500L
 
 		/**
 		 * Tag for the wakelock.

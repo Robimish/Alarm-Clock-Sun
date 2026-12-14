@@ -90,6 +90,7 @@ class NacGeneralSettingFragment
 		setupDefaultAlarmCard()
 		setupAlarmButtons()
 		setupSwipeThreshold()
+		setupCardSwipeThreshold()
 		setupAppLanguage()
 		setupResetSettings()
 		setupCleanup()
@@ -208,6 +209,53 @@ class NacGeneralSettingFragment
 
 					picker.clearFocus()
 					shared.swipeThreshold = picker.value
+					refreshSummary()
+
+				}
+				.setNegativeButton(R.string.action_cancel, null)
+				.show()
+
+			true
+		}
+	}
+
+	/**
+	 * Setup how far a card of the lists must be swiped to delete or copy it, from 50
+	 * to 95 % (2.16).
+	 */
+	private fun setupCardSwipeThreshold()
+	{
+		val pref = findPreference<Preference>(getString(R.string.key_card_swipe_threshold)) ?: return
+		val shared = sharedPreferences ?: return
+		val context = requireContext()
+
+		fun refreshSummary()
+		{
+			pref.summary = getString(R.string.description_card_swipe_threshold, shared.cardSwipeThreshold)
+		}
+
+		refreshSummary()
+
+		pref.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+
+			// One wheel, from 50 to 95 %, by 5
+			val values = (50..95 step 5).toList()
+			val picker = NumberPicker(context)
+
+			picker.minValue = 0
+			picker.maxValue = values.size - 1
+			picker.displayedValues = values.map { "$it %" }.toTypedArray()
+			picker.wrapSelectorWheel = false
+			picker.value = values.indexOfFirst { it >= shared.cardSwipeThreshold }
+				.coerceAtLeast(0)
+
+			AlertDialog.Builder(context)
+				.setTitle(pref.title)
+				.setView(picker)
+				.setPositiveButton(R.string.action_ok) { _, _ ->
+
+					picker.clearFocus()
+					shared.cardSwipeThreshold = values[picker.value]
 					refreshSummary()
 
 				}

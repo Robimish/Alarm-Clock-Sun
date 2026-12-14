@@ -566,6 +566,12 @@
 	<string name="title_dawn_show_date" tools:ignore="MissingTranslation">Date</string>
 	<string name="title_dawn_reveal" tools:ignore="MissingTranslation">Tap to see the screen</string>
 	<string name="title_dawn_reveal_return" tools:ignore="MissingTranslation">Go back on its own</string>
+	<string name="title_backup_ring" tools:ignore="MissingTranslation">Backup ring</string>
+	<string name="description_backup_ring_true" tools:ignore="MissingTranslation">When an alarm goes unanswered, its snoozes included, it rings once more for one minute, with the phone\'s default alarm sound at 30 % and vibration, before it counts as missed.</string>
+	<string name="description_backup_ring_false" tools:ignore="MissingTranslation">An unanswered alarm stops and counts as missed.</string>
+	<string name="title_normalize_volume" tools:ignore="MissingTranslation">Even out the sound levels</string>
+	<string name="description_normalize_volume_true" tools:ignore="MissingTranslation">Quiet sounds are raised and loud ones lowered, so that every sound plays at about the same level. Each sound is measured the first time it plays.</string>
+	<string name="description_normalize_volume_false" tools:ignore="MissingTranslation">Sounds play as they are, some louder than others.</string>
 	<string name="description_dawn_reveal_return" tools:ignore="MissingTranslation">The screen goes back to the sunrise by itself, after the time set below. Turned off, each tap turns the screen over and it stays that way until the next one.</string>
 	<string name="description_dawn_reveal" tools:ignore="MissingTranslation">During the sunrise, a tap shows the alarm screen as normal for a moment, so it is plain that the alarm has not gone off yet. A second tap goes back.</string>
 	<string name="message_dawn_reveal_value" tools:ignore="MissingTranslation">%1$d sec</string>
@@ -796,6 +802,8 @@
 
 	<string name="title_snooze_button" tools:ignore="MissingTranslation">Button that snoozes</string>
 	<string name="title_dismiss_button" tools:ignore="MissingTranslation">Button that dismisses</string>
+	<string name="title_card_swipe_threshold" tools:ignore="MissingTranslation">How far to swipe a card</string>
+	<string name="description_card_swipe_threshold" tools:ignore="MissingTranslation">%1$d %% of the card, to delete or copy an alarm or a timer by swiping it. A quick flick is not enough.</string>
 	<string name="title_swipe_threshold" tools:ignore="MissingTranslation">How far to swipe</string>
 	<string name="description_swipe_threshold" tools:ignore="MissingTranslation">%1$d %% of the way, to snooze or dismiss with the slider.</string>
 	<string name="description_alarm_buttons" tools:ignore="MissingTranslation">For every alarm, while it rings. %1$s</string>

@@ -39,6 +39,26 @@
 			android:key="@string/key_swipe_threshold"
 			android:layout="@layout/nac_preference"
 			app:allowDividerAbove="false"
+			app:allowDividerBelow="false"
+			/>
+
+		<com.nfcalarmclock.settings.preference.NacSwitchPreference
+			android:title="@string/title_normalize_volume"
+			android:key="@string/key_normalize_volume"
+			android:summaryOn="@string/description_normalize_volume_true"
+			android:summaryOff="@string/description_normalize_volume_false"
+			android:defaultValue="@bool/default_normalize_volume"
+			app:allowDividerAbove="false"
+			app:allowDividerBelow="false"
+			/>
+
+		<com.nfcalarmclock.settings.preference.NacSwitchPreference
+			android:title="@string/title_backup_ring"
+			android:key="@string/key_backup_ring"
+			android:summaryOn="@string/description_backup_ring_true"
+			android:summaryOff="@string/description_backup_ring_false"
+			android:defaultValue="@bool/default_backup_ring"
+			app:allowDividerAbove="false"
 			app:allowDividerBelow="true"
 			/>
 
@@ -47,6 +67,14 @@
 	<!-- Miscellaneous -->
 	<com.nfcalarmclock.settings.preference.NacPreferenceCategory
 		android:title="@string/title_misc">
+
+		<Preference
+			android:title="@string/title_card_swipe_threshold"
+			android:key="@string/key_card_swipe_threshold"
+			android:layout="@layout/nac_preference"
+			app:allowDividerAbove="false"
+			app:allowDividerBelow="false"
+			/>
 
 		<Preference
 			android:title="@string/title_app_language"

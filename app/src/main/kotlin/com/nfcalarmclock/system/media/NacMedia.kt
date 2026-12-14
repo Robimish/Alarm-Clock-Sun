@@ -913,22 +913,19 @@ object NacMedia
 	 * @param  context  Application context.
 	 * @param  uris  List of files.
 	 */
+	@Suppress("UNUSED_PARAMETER")
 	private fun buildMediaItemsFromFiles(context: Context, uris: List<Uri>): List<MediaItem>
 	{
-		// Create empty list of media items
-		val mediaItems: MutableList<MediaItem> = ArrayList()
-
-		// Create a media item from each file
-		for (u in uris)
-		{
-			// Create a media item from a URI
-			val m = buildMediaItemFromFile(context, u)
-
-			// Add the item to the list
-			mediaItems.add(m)
+		// Only the uri and the id (the path) of each file. The artist, name and title
+		// took three queries per file, all on the main thread, and nothing ever reads
+		// them: a folder of a few hundred songs froze the app for long enough that
+		// Android closed it, the volume preview of the card first (2.16)
+		return uris.map { u ->
+			MediaItem.Builder()
+				.setMediaId(u.toString())
+				.setUri(u)
+				.build()
 		}
-
-		return mediaItems
 	}
 
 	/**

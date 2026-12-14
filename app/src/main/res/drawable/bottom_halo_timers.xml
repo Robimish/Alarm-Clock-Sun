@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+	android:shape="rectangle">
+
+	<!-- The halo of the timers list: a cool pale blue instead of the warm light of the
+		alarms, so that the two lists can be told apart at a glance (2.16). Angle 90
+		puts the start colour at the bottom. -->
+	<gradient
+		android:type="linear"
+		android:angle="90"
+		android:startColor="@color/bottom_halo_timers"
+		android:endColor="@color/bottom_halo_timers_clear"
+		/>
+
+</shape>

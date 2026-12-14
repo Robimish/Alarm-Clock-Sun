@@ -30,6 +30,9 @@
 	<!-- The halo above the bottom bar: pale yellow fading out into nothing -->
 	<color name="bottom_halo_warm">#26FFE97A</color>
 	<color name="bottom_halo_clear">#00FFE97A</color>
+	<!-- Halo of the timers list: pale blue (2.16). Pale green would be #A8E6B4 -->
+	<color name="bottom_halo_timers">#2E9FD3FF</color>
+	<color name="bottom_halo_timers_clear">#009FD3FF</color>
 
 	<!--
 	<color name="blue">#1d00fb</color>

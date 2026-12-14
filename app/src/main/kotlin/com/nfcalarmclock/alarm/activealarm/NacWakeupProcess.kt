@@ -40,7 +40,8 @@ import com.nfcalarmclock.view.quickToast
 @UnstableApi
 class NacWakeupProcess(
 	private val context: Context,
-	private val alarm: NacAlarm
+	private val alarm: NacAlarm,
+	private val shouldForceVibrate: Boolean = false
 )
 {
 
@@ -121,7 +122,8 @@ class NacWakeupProcess(
 	 * Whether the alarm should vibrate or not.
 	 */
 	private val shouldVibrate: Boolean
-		get() = alarm.shouldVibrate && sharedPreferences.shouldShowVibrateButton
+		get() = shouldForceVibrate
+			|| (alarm.shouldVibrate && sharedPreferences.shouldShowVibrateButton)
 
 	/**
 	 * Whether the alarm should use the flashlight or not.
@@ -456,8 +458,8 @@ class NacWakeupProcess(
 			// loud, so this is what makes 1 or 2 % actually quiet
 			val gain = alarm.toPlayerGain(audioManager, audioAttributes.stream)
 
-			mediaPlayer.exoPlayer.volume = gain
-			bluetoothMediaPlayer?.exoPlayer?.volume = gain
+			mediaPlayer.volume = gain
+			bluetoothMediaPlayer?.volume = gain
 
 			// Selected media for alarm is not available
 			if (mediaItems.isEmpty())

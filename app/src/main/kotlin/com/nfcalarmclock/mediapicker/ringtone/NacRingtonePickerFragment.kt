@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.ScrollView
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
@@ -17,6 +18,7 @@ import com.nfcalarmclock.system.media.NacMedia
 import com.nfcalarmclock.system.media.buildLocalMediaPath
 import com.nfcalarmclock.system.media.getMediaArtist
 import com.nfcalarmclock.system.media.getMediaTitle
+import com.nfcalarmclock.view.scrollToCenter
 import com.nfcalarmclock.view.setupThemeColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -131,14 +133,26 @@ abstract class NacRingtonePickerFragment<T: NacAlarm>
 		setupActionButtons(view)
 
 		// Setup the radio buttons
-		setupRadioButtons()
+		val checkedButton = setupRadioButtons()
+
+		// Show the ringtone already chosen, instead of the top of a long list (2.16)
+		if (checkedButton != null)
+		{
+			val scrollView: ScrollView = view.findViewById(R.id.ringtone_scrollview)
+
+			scrollView.scrollToCenter(checkedButton)
+		}
 	}
 
 	/**
 	 * Setup the radio buttons.
+	 *
+	 * @return The button of the ringtone already chosen, if it is in the list.
 	 */
-	private fun setupRadioButtons()
+	private fun setupRadioButtons(): RadioButton?
 	{
+		var checkedButton: RadioButton? = null
+
 		// Get all the ringtones
 		val context = requireContext()
 		val ringtones = NacMedia.getRingtones(context)
@@ -163,8 +177,11 @@ abstract class NacRingtonePickerFragment<T: NacAlarm>
 			{
 				// Set the radio button as selected
 				button.isChecked = true
+				checkedButton = button
 			}
 		}
+
+		return checkedButton
 	}
 
 }

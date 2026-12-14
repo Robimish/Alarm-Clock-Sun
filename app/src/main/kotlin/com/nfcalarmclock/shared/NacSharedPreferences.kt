@@ -2242,6 +2242,44 @@ class NacSharedPreferences(context: Context)
 		}
 
 	/**
+	 * Whether an unanswered alarm rings once more, with the default alarm sound of the
+	 * phone at 30 %, before it is counted as missed (2.16).
+	 */
+	var shouldUseBackupRing: Boolean
+		get()
+		{
+			val key = resources.getString(R.string.key_backup_ring)
+			val defaultValue = resources.getBoolean(R.bool.default_backup_ring)
+
+			return instance.getBoolean(key, defaultValue)
+		}
+		set(value)
+		{
+			val key = resources.getString(R.string.key_backup_ring)
+
+			saveBoolean(key, value)
+		}
+
+	/**
+	 * Whether every sound is brought to about the same level, quiet ones raised and
+	 * loud ones lowered (2.16).
+	 */
+	var shouldNormalizeVolume: Boolean
+		get()
+		{
+			val key = resources.getString(R.string.key_normalize_volume)
+			val defaultValue = resources.getBoolean(R.bool.default_normalize_volume)
+
+			return instance.getBoolean(key, defaultValue)
+		}
+		set(value)
+		{
+			val key = resources.getString(R.string.key_normalize_volume)
+
+			saveBoolean(key, value)
+		}
+
+	/**
 	 * Whether alarms dismissed, snoozed, missed, created and deleted are written to
 	 * the statistics. Nothing already written is removed when it is turned off.
 	 */
@@ -2411,6 +2449,23 @@ class NacSharedPreferences(context: Context)
 		set(value)
 		{
 			instance.edit { putLong("dawnPendingImageAlarmId", value) }
+		}
+
+	/**
+	 * How far a card of the alarm or timer list must be swiped before it is deleted
+	 * or copied, from 50 to 95 (2.16). [Units: %]
+	 */
+	var cardSwipeThreshold: Int
+		get()
+		{
+			val key = resources.getString(R.string.key_card_swipe_threshold)
+			val defaultValue = resources.getInteger(R.integer.default_card_swipe_threshold)
+
+			return instance.getInt(key, defaultValue).coerceIn(50, 95)
+		}
+		set(value)
+		{
+			saveInt(resources.getString(R.string.key_card_swipe_threshold), value.coerceIn(50, 95))
 		}
 
 	/**

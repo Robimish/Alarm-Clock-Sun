@@ -201,9 +201,12 @@
 	<string name="key_show_hide_dawn_button">pref_show_hide_dawn_button</string>
 	<string name="key_dawn_reveal_duration">pref_dawn_reveal_duration</string>
 	<string name="key_dawn_reveal_return">pref_dawn_reveal_return</string>
+	<string name="key_normalize_volume">pref_normalize_volume</string>
+	<string name="key_backup_ring">pref_backup_ring</string>
 	<string name="key_power_dismiss">pref_power_dismiss</string>
 	<string name="key_snooze_button">pref_snooze_button</string>
 	<string name="key_swipe_threshold">pref_swipe_threshold</string>
+	<string name="key_card_swipe_threshold">pref_card_swipe_threshold</string>
 	<string name="key_dismiss_button">pref_dismiss_button</string>
 	<string name="key_event_power_dismiss_to_alarms">event_power_dismiss_to_alarms</string>
 	<string name="key_event_buttons_to_general">event_buttons_to_general</string>

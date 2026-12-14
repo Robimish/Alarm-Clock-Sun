@@ -27,11 +27,31 @@ import com.nfcalarmclock.view.setupSwitchColor
  * @param context Context.
  * @param attrs Attribute set.
  */
-class NacTwoTargetSwitchPreference(
+open class NacTwoTargetSwitchPreference(
 	context: Context,
 	attrs: AttributeSet?
 ) : Preference(context, attrs)
 {
+
+	/**
+	 * Whether the switch is on. Speak the time here; a subclass answers for another
+	 * setting (Statistics, 2.16).
+	 */
+	protected open fun isSwitchOn(shared: NacSharedPreferences): Boolean = shared.shouldSayTime
+
+	/**
+	 * The switch was turned on or off.
+	 */
+	protected open fun onSwitchChanged(shared: NacSharedPreferences, state: Boolean)
+	{
+		// The service reads what is saved, so write it before asking for it
+		shared.shouldSayTime = state
+
+		// Writing the setting is not enough: the service goes on listening, and its
+		// notification stays, until it is told to look again. The page does the
+		// same after its own switch
+		NacSayTimeService.refresh(context)
+	}
 
 	/**
 	 * Constructor.
@@ -73,7 +93,7 @@ class NacTwoTargetSwitchPreference(
 
 		// Setup the switch
 		switch.setupSwitchColor(shared)
-		switch.isChecked = shared.shouldSayTime
+		switch.isChecked = isSwitchOn(shared)
 
 		// Only the frame takes the touch. The row underneath keeps the click that
 		// opens the page, because a child that handles a touch does not pass it on
@@ -81,14 +101,8 @@ class NacTwoTargetSwitchPreference(
 
 			val state = !switch.isChecked
 
-			// The service reads what is saved, so write it before asking for it
 			switch.isChecked = state
-			NacSharedPreferences(context).shouldSayTime = state
-
-			// Writing the setting is not enough: the service goes on listening, and its
-			// notification stays, until it is told to look again. The page does the
-			// same after its own switch
-			NacSayTimeService.refresh(context)
+			onSwitchChanged(NacSharedPreferences(context), state)
 
 		}
 	}

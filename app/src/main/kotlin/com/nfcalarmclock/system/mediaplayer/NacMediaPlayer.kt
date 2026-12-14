@@ -2,6 +2,7 @@ package com.nfcalarmclock.system.mediaplayer
 
 import android.content.Context
 import android.media.AudioManager
+import android.media.audiofx.LoudnessEnhancer
 import android.net.Uri
 import androidx.core.net.toUri
 import androidx.media3.common.C
@@ -16,6 +17,7 @@ import com.nfcalarmclock.log.NacLog
 import com.nfcalarmclock.shared.NacSharedPreferences
 import com.nfcalarmclock.system.isUserUnlocked
 import com.nfcalarmclock.system.media.NacAudioAttributes
+import com.nfcalarmclock.system.media.NacLoudness
 import com.nfcalarmclock.system.media.NacMedia
 import com.nfcalarmclock.system.media.abandonFocus
 import com.nfcalarmclock.system.media.findFirstValidLocalMedia
@@ -26,7 +28,17 @@ import com.nfcalarmclock.system.media.requestFocusGain
 import com.nfcalarmclock.system.media.requestFocusGainTransient
 import com.nfcalarmclock.system.media.setStreamVolume
 import com.nfcalarmclock.view.quickToast
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /**
  * Wrapper for the ExoPlayer class.
@@ -38,7 +50,7 @@ import java.io.File
  */
 @UnstableApi
 class NacMediaPlayer(
-	context: Context,
+	private val context: Context,
 	listener: Player.Listener? = null,
 	val audioAttributes: NacAudioAttributes = NacAudioAttributes(context),
 	private val shouldGainTransientAudioFocus: Boolean = false
@@ -121,6 +133,42 @@ class NacMediaPlayer(
 		object: OnAudioFocusChangeListener {}
 
 	/**
+	 * Volume asked for by whoever plays, from 0 to 1. Use this, not exoPlayer.volume:
+	 * the correction of the sound level is applied on top of it (2.16).
+	 */
+	var volume: Float = 1f
+		set(value)
+		{
+			field = value
+			applyVolume()
+		}
+
+	/**
+	 * Part of the correction of the sound level that lowers a loud sound, from 0 to 1.
+	 */
+	private var normalizationAttenuation: Float = 1f
+
+	/**
+	 * Part of the correction that raises a quiet sound. [Units: mB]
+	 */
+	private var normalizationBoostMb: Int = 0
+
+	/**
+	 * Raises a quiet sound. It limits the peaks, so that the sound does not clip.
+	 */
+	private var loudnessEnhancer: LoudnessEnhancer? = null
+
+	/**
+	 * Where the sounds not yet measured are measured.
+	 */
+	private val normalizationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+	/**
+	 * Measure of the sound being played.
+	 */
+	private var normalizationJob: Job? = null
+
+	/**
 	 * Listener for audio focus request when audio focus changes.
 	 */
 	val onAudioFocusRequestChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
@@ -170,6 +218,165 @@ class NacMediaPlayer(
 		{
 			exoPlayer.addListener(listener)
 		}
+
+		// The effect that raises quiet sounds needs a session of its own. Never the
+		// session 0, which is the whole output of the phone
+		if (exoPlayer.audioSessionId == C.AUDIO_SESSION_ID_UNSET)
+		{
+			exoPlayer.setAudioSessionId(audioManager.generateAudioSessionId())
+		}
+
+		// Correct the level of each sound as it starts
+		exoPlayer.addListener(object : Player.Listener
+		{
+			override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int)
+			{
+				applyNormalization(mediaItem)
+			}
+
+			override fun onAudioSessionIdChanged(audioSessionId: Int)
+			{
+				releaseLoudnessEnhancer()
+				applyBoost()
+			}
+		})
+	}
+
+	/**
+	 * Correct the level of the sound that starts, so that every sound plays at about
+	 * the same level (2.16).
+	 */
+	private fun applyNormalization(mediaItem: MediaItem?)
+	{
+		normalizationJob?.cancel()
+
+		val uri = mediaItem?.localConfiguration?.uri
+
+		// Nothing to correct
+		if ((uri == null) || !sharedPreferences.shouldNormalizeVolume)
+		{
+			setNormalizationGain(0.0)
+			return
+		}
+
+		// Already measured
+		val cached = NacLoudness.getCachedGainDb(context, uri)
+
+		if (cached != null)
+		{
+			setNormalizationGain(cached)
+			return
+		}
+
+		// Played as it is while it is measured, then corrected. This only happens the
+		// first time a sound is played
+		setNormalizationGain(0.0)
+
+		normalizationJob = normalizationScope.launch {
+
+			val gainDb = withContext(Dispatchers.IO) {
+				NacLoudness.measureAndStoreGainDb(context, uri) { isActive }
+			} ?: return@launch
+
+			// Still the same sound
+			if (exoPlayer.currentMediaItem?.localConfiguration?.uri == uri)
+			{
+				setNormalizationGain(gainDb)
+			}
+		}
+	}
+
+	/**
+	 * Set the correction of the sound level. [Units: dB]
+	 */
+	private fun setNormalizationGain(gainDb: Double)
+	{
+		normalizationAttenuation = if (gainDb < 0.0)
+		{
+			10.0.pow(gainDb / 20.0).toFloat()
+		}
+		else
+		{
+			1f
+		}
+
+		normalizationBoostMb = if (gainDb > 0.0)
+		{
+			(gainDb.coerceAtMost(NacLoudness.MAX_BOOST_DB) * 100.0).roundToInt()
+		}
+		else
+		{
+			0
+		}
+
+		applyVolume()
+		applyBoost()
+	}
+
+	/**
+	 * Give the player the volume asked for, with a loud sound lowered.
+	 */
+	private fun applyVolume()
+	{
+		try
+		{
+			exoPlayer.volume = (volume * normalizationAttenuation).coerceIn(0f, 1f)
+		}
+		catch (e: Exception)
+		{
+			NacLog.e("Unable to set the volume of the player", throwable = e)
+		}
+	}
+
+	/**
+	 * Raise a quiet sound, or stop raising it.
+	 */
+	private fun applyBoost()
+	{
+		try
+		{
+			// Nothing to raise
+			if (normalizationBoostMb <= 0)
+			{
+				loudnessEnhancer?.enabled = false
+				return
+			}
+
+			val sessionId = exoPlayer.audioSessionId
+
+			if (sessionId == C.AUDIO_SESSION_ID_UNSET)
+			{
+				return
+			}
+
+			val enhancer = loudnessEnhancer ?: LoudnessEnhancer(sessionId)
+				.also { loudnessEnhancer = it }
+
+			enhancer.setTargetGain(normalizationBoostMb)
+			enhancer.enabled = true
+		}
+		catch (e: Exception)
+		{
+			// Not every phone carries the effect. The sound then plays as it is
+			NacLog.e("Unable to raise the sound level", throwable = e)
+			releaseLoudnessEnhancer()
+		}
+	}
+
+	/**
+	 * Let go of the effect that raises quiet sounds.
+	 */
+	private fun releaseLoudnessEnhancer()
+	{
+		try
+		{
+			loudnessEnhancer?.release()
+		}
+		catch (_: Exception)
+		{
+		}
+
+		loudnessEnhancer = null
 	}
 
 	/**
@@ -412,6 +619,10 @@ class NacMediaPlayer(
 
 		// Abandon audio focus
 		audioManager.abandonFocus(audioAttributes)
+
+		// Stop measuring and let go of the effect
+		normalizationScope.cancel()
+		releaseLoudnessEnhancer()
 
 		// Release the media player resources
 		exoPlayer.release()
